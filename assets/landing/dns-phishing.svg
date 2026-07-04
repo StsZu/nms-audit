@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef7e0"/>
+      <stop offset="100%" stop-color="#fce8e6"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" rx="12" fill="url(#bg4)"/>
+  <rect x="56" y="48" width="288" height="124" rx="10" fill="#fff" stroke="#e8eaed" stroke-width="2"/>
+  <rect x="56" y="48" width="288" height="28" rx="10" fill="#e8f0fe"/>
+  <rect x="72" y="56" width="12" height="12" rx="6" fill="#ea4335"/>
+  <rect x="92" y="56" width="12" height="12" rx="6" fill="#fbbc04"/>
+  <rect x="112" y="56" width="12" height="12" rx="6" fill="#34a853"/>
+  <rect x="140" y="54" width="180" height="16" rx="4" fill="#fff"/>
+  <text x="150" y="66" fill="#34a853" font-family="ui-monospace,monospace" font-size="11">bank.example.com</text>
+  <rect x="80" y="92" width="120" height="56" rx="6" fill="#e6f4ea" stroke="#137333" stroke-width="2"/>
+  <text x="140" y="118" text-anchor="middle" fill="#137333" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Справжній</text>
+  <text x="140" y="136" text-anchor="middle" fill="#137333" font-family="system-ui,sans-serif" font-size="11">банк</text>
+  <path d="M220 120h40" stroke="#c5221f" stroke-width="2" stroke-dasharray="4 3"/>
+  <polygon points="256,114 268,120 256,126" fill="#c5221f"/>
+  <rect x="276" y="92" width="52" height="56" rx="6" fill="#fce8e6" stroke="#c5221f" stroke-width="2"/>
+  <text x="302" y="118" text-anchor="middle" fill="#c5221f" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Фейк</text>
+  <text x="302" y="136" text-anchor="middle" fill="#c5221f" font-family="system-ui,sans-serif" font-size="10">логін</text>
+  <rect x="148" y="176" width="104" height="28" rx="6" fill="#202124" opacity=".85"/>
+  <text x="200" y="195" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="11">підміна DNS на роутері</text>
+</svg>

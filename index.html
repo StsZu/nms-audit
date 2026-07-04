@@ -585,6 +585,92 @@
     /* Case studies */
     .case-card { display: flex; flex-direction: column; gap: 0.75rem; }
 
+    .case-illus,
+    .chain-illus {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .case-illus { margin-bottom: 0.25rem; }
+
+    .case-illus img,
+    .chain-illus img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chain-illus {
+      margin: 1.25rem 0 0.5rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chain-illus img { min-width: 520px; }
+
+    .grid-cases {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .response-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .response-step {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 0.85rem;
+      align-items: start;
+      padding: 1rem 1.1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .response-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .response-step h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .response-step p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .response-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.8fr);
+      gap: 1.25rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .response-hero .case-illus { margin: 0; }
+
     .case-meta {
       font-size: 0.78rem;
       font-weight: 600;
@@ -728,7 +814,13 @@
       .stat-value { font-size: 1.125rem; }
 
       .grid-2,
-      .grid-3 {
+      .grid-3,
+      .grid-cases,
+      .response-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .response-hero {
         grid-template-columns: 1fr;
       }
 
@@ -787,6 +879,7 @@
           <a href="#scale">Шкала NMS</a>
           <a href="#risks">Ризики</a>
           <a href="#cases">Приклади</a>
+          <a href="#after-breach">Після зламу</a>
           <a href="#tiers">Пакети</a>
           <a href="#contact">Контакт</a>
         </div>
@@ -1037,8 +1130,14 @@
           Інтернет і Wi-Fi можуть працювати «як завжди» — поки не стане пізно.
         </p>
       </div>
-      <div class="grid-3">
+      <div class="chain-illus">
+        <img src="assets/landing/breach-chain.svg" alt="Ланцюжок зламу: слабке місце → вхід → захоплення → шифрування → викуп" width="720" height="100" loading="lazy">
+      </div>
+      <div class="grid-cases">
         <div class="card case-card">
+          <div class="case-illus">
+            <img src="assets/landing/ransomware.svg" alt="Зашифровані файли на компʼютері та вимога викупу" width="400" height="220" loading="lazy">
+          </div>
           <div class="case-meta">Малий офіс · ransomware</div>
           <h3>RDP в інтернет → шифрування серверів і ПК</h3>
           <p>
@@ -1060,6 +1159,9 @@
           <div class="nms-check"><span>NMS перевіряє:</span> матриця портів, NAT, VPN-шлях замість прямого RDP.</div>
         </div>
         <div class="card case-card">
+          <div class="case-illus">
+            <img src="assets/landing/router-botnet.svg" alt="Зламаний роутер використовується для DDoS і підміни DNS" width="400" height="220" loading="lazy">
+          </div>
           <div class="case-meta">Роутер MikroTik · 2018–2021</div>
           <h3>Захоплення роутера → ботнет і підміна трафіку</h3>
           <p>
@@ -1081,6 +1183,9 @@
           <div class="nms-check"><span>NMS перевіряє:</span> сервіси з WAN, версія ROS, backup, admin-доступ.</div>
         </div>
         <div class="card case-card">
+          <div class="case-illus">
+            <img src="assets/landing/iot-bridge.svg" alt="Камера IoT як міст до NAS і компʼютерів у мережі" width="400" height="220" loading="lazy">
+          </div>
           <div class="case-meta">Дім / SOHO · IoT</div>
           <h3>Камера або NAS → міст у всю мережу</h3>
           <p>
@@ -1101,11 +1206,101 @@
           </ul>
           <div class="nms-check"><span>NMS перевіряє:</span> сегментація guest/IoT, port forward, address-lists.</div>
         </div>
+        <div class="card case-card">
+          <div class="case-illus">
+            <img src="assets/landing/dns-phishing.svg" alt="Підміна DNS на роутері веде на фейковий банківський сайт" width="400" height="220" loading="lazy">
+          </div>
+          <div class="case-meta">Будь-яка мережа · фішинг</div>
+          <h3>Підміна DNS → фейковий банк і крадіжка доступів</h3>
+          <p>
+            Після зламу роутера зловмисник змінює DNS-сервери. Ви вводите звичну адресу банку —
+            але потрапляєте на копію сайту, яка збирає логін і пароль.
+          </p>
+          <div class="case-chain">
+            <div><strong>1.</strong> Зміна DNS на роутері (часто непомітно)</div>
+            <div><strong>2.</strong> Користувач відкриває «банк» — насправді фішингова сторінка</div>
+            <div><strong>3.</strong> Викрадення облікових даних, платежів, 2FA-кодів</div>
+          </div>
+          <div class="case-outcome">
+            <strong>Наслідки:</strong> втрата коштів, компрометація пошти й хмарних сервісів;
+            далі — атака на бізнес-акаунти через той самий пароль.
+          </div>
+          <ul class="case-links">
+            <li><a href="https://www.cisa.gov/resources-tools/resources/secure-remote-access" target="_blank" rel="noopener noreferrer">CISA — Secure Remote Access</a></li>
+          </ul>
+          <div class="nms-check"><span>NMS перевіряє:</span> DNS-налаштування, цілісність конфігурації роутера, backup.</div>
+        </div>
       </div>
       <p class="disclaimer">
         Це типові сценарії з публічних розслідувань — ілюстрація ризиків, а не прогноз для вашої мережі.
         NMS-аудит дає <strong>індивідуальну</strong> оцінку на основі фактичного стану обладнання.
       </p>
+    </div>
+  </section>
+
+  <section id="after-breach">
+    <div class="wrap">
+      <div class="section-label">Дії</div>
+      <h2>Що робити після зламу</h2>
+      <div class="response-hero">
+        <p class="section-intro" style="margin-bottom: 0;">
+          Перші години критичні. Мета — зупинити поширення (шифрування інших ПК і серверів),
+          зберегти докази та відновити роботу з чистої точки — не «швидко перезавантажити і забути».
+        </p>
+        <div class="case-illus">
+          <img src="assets/landing/incident-response.svg" alt="План реагування: ізоляція, відновлення, закриття вектора атаки" width="400" height="220" loading="lazy">
+        </div>
+      </div>
+      <div class="response-steps">
+        <div class="response-step">
+          <div class="response-num">1</div>
+          <div>
+            <h3>Ізолювати</h3>
+            <p>Відключити заражені ПК і сервери від LAN/Wi-Fi. Зупинити поширення ransomware по мережі.</p>
+          </div>
+        </div>
+        <div class="response-step">
+          <div class="response-num">2</div>
+          <div>
+            <h3>Не платити одразу</h3>
+            <p>Зафіксувати екран викупу, час, які машини зачеплені. Викуп не гарантує відновлення файлів.</p>
+          </div>
+        </div>
+        <div class="response-step">
+          <div class="response-num">3</div>
+          <div>
+            <h3>Відновити з backup</h3>
+            <p>Тільки з відомо-чистої копії (офлайн або immutable). Перевірити, що backup не зашифрований.</p>
+          </div>
+        </div>
+        <div class="response-step">
+          <div class="response-num">4</div>
+          <div>
+            <h3>Змінити доступи</h3>
+            <p>Паролі, ключі VPN, пошта, банкінг, хмара. Вважати всі старі облікові дані скомпрометованими.</p>
+          </div>
+        </div>
+        <div class="response-step">
+          <div class="response-num">5</div>
+          <div>
+            <h3>Закрити вектор</h3>
+            <p>Прибрати RDP з інтернету, оновити RouterOS, сегментувати IoT, відновити роутер з backup або з нуля.</p>
+          </div>
+        </div>
+        <div class="response-step">
+          <div class="response-num">6</div>
+          <div>
+            <h3>Аудит і план</h3>
+            <p>NMS read-only аудит або Tier 4 incident response: зрозуміти, як увійшли, і не повторити сценарій.</p>
+          </div>
+        </div>
+      </div>
+      <div class="highlight" style="margin-top: 1.5rem;">
+        <p>
+          <strong>Краще до інциденту:</strong> Tier 2 NMS-аудит знаходить відкриті порти, слабкий DNS і відсутній backup
+          <em>до</em> шифрування. Tier 3 — погоджене закриття ризиків з планом відкату.
+        </p>
+      </div>
     </div>
   </section>
 

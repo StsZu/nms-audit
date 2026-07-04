@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 100" role="img" aria-hidden="true">
+  <rect width="720" height="100" rx="10" fill="#e8f0fe"/>
+  <g font-family="system-ui,sans-serif" font-size="12" fill="#202124">
+    <rect x="16" y="28" width="118" height="44" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="75" y="48" text-anchor="middle" font-weight="600">Слабке місце</text>
+    <text x="75" y="64" text-anchor="middle" fill="#5f6368" font-size="10">порт · пароль</text>
+    <polygon points="142,50 158,50 152,42" fill="#1a73e8"/>
+    <polygon points="142,50 158,50 152,58" fill="#1a73e8"/>
+    <rect x="164" y="28" width="118" height="44" rx="8" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="223" y="48" text-anchor="middle" font-weight="600">Вхід з WAN</text>
+    <text x="223" y="64" text-anchor="middle" fill="#5f6368" font-size="10">RDP · admin</text>
+    <polygon points="290,50 306,50 300,42" fill="#1a73e8"/>
+    <polygon points="290,50 306,50 300,58" fill="#1a73e8"/>
+    <rect x="312" y="28" width="118" height="44" rx="8" fill="#fff" stroke="#b06000" stroke-width="2"/>
+    <text x="371" y="48" text-anchor="middle" font-weight="600">Захоплення</text>
+    <text x="371" y="64" text-anchor="middle" fill="#5f6368" font-size="10">ПК · сервер</text>
+    <polygon points="438,50 454,50 448,42" fill="#b06000"/>
+    <polygon points="438,50 454,50 448,58" fill="#b06000"/>
+    <rect x="460" y="28" width="118" height="44" rx="8" fill="#fff" stroke="#c5221f" stroke-width="2"/>
+    <text x="519" y="48" text-anchor="middle" font-weight="600" fill="#c5221f">Шифрування</text>
+    <text x="519" y="64" text-anchor="middle" fill="#5f6368" font-size="10">ransomware</text>
+    <polygon points="586,50 602,50 596,42" fill="#c5221f"/>
+    <polygon points="586,50 602,50 596,58" fill="#c5221f"/>
+    <rect x="608" y="28" width="96" height="44" rx="8" fill="#fce8e6" stroke="#c5221f" stroke-width="2"/>
+    <text x="656" y="48" text-anchor="middle" font-weight="600" fill="#c5221f">Викуп</text>
+    <text x="656" y="64" text-anchor="middle" fill="#5f6368" font-size="10">простій</text>
+  </g>
+</svg>
