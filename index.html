@@ -582,6 +582,89 @@
 
     .mono { font-family: var(--font-mono); font-size: 0.8125rem; }
 
+    /* Case studies */
+    .case-card { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .case-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--warning);
+    }
+
+    .case-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.85rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .case-chain strong { color: var(--text); font-weight: 500; }
+
+    .case-outcome {
+      padding: 0.75rem 0.9rem;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: 8px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .case-outcome strong { color: var(--danger); }
+
+    .nms-check {
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .nms-check span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .case-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .case-links a {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+
+    .case-links a::before {
+      content: "↗";
+      font-size: 0.75rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .case-links a:hover { color: var(--accent); }
+
+    .disclaimer {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      border-left: 3px solid var(--border);
+    }
+
     .section-alt {
       background: var(--bg-elevated);
       border-block: 1px solid var(--border);
@@ -703,6 +786,7 @@
           <a href="#process">Процес</a>
           <a href="#scale">Шкала NMS</a>
           <a href="#risks">Ризики</a>
+          <a href="#cases">Приклади</a>
           <a href="#tiers">Пакети</a>
           <a href="#contact">Контакт</a>
         </div>
@@ -933,6 +1017,95 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section id="cases" class="section-alt">
+    <div class="wrap">
+      <div class="section-label">Реальні наслідки</div>
+      <h2>Що таке злам мережі і до чого це веде</h2>
+      <p class="section-intro">
+        Злам мережі — це не «хтось підглядав у Wi-Fi». Це коли зловмисник через слабке місце
+        (відкритий порт, старий роутер, IoT-пристрій) отримує доступ до ваших компʼютерів,
+        серверів або самого маршрутизатора — і далі діє всередині LAN.
+      </p>
+      <div class="highlight">
+        <p>
+          <strong>Типовий ланцюжок:</strong> слабке налаштування → вхід з інтернету →
+          захоплення ПК або сервера → <strong>шифрування файлів (ransomware)</strong>,
+          викрадення даних або використання мережі для атак на інших.
+          Інтернет і Wi-Fi можуть працювати «як завжди» — поки не стане пізно.
+        </p>
+      </div>
+      <div class="grid-3">
+        <div class="card case-card">
+          <div class="case-meta">Малий офіс · ransomware</div>
+          <h3>RDP в інтернет → шифрування серверів і ПК</h3>
+          <p>
+            Порт 3389 (віддалений стіл Windows) відкритий напряму в інтернет без VPN.
+            Підбір пароля або вразливість — і зловмисник у мережі.
+          </p>
+          <div class="case-chain">
+            <div><strong>1.</strong> Вхід через RDP на сервер або бухгалтерський ПК</div>
+            <div><strong>2.</strong> Розповсюдження по LAN: файловий сервер, 1С, CRM, NAS</div>
+            <div><strong>3.</strong> Шифрування документів, баз даних, резервних копій</div>
+          </div>
+          <div class="case-outcome">
+            <strong>Наслідки:</strong> екран з вимогою викупу; робота зупинена на дні або тижні;
+            відновлення з backup — якщо він є і не зашифрований разом з усім іншим.
+          </div>
+          <ul class="case-links">
+            <li><a href="https://www.cisa.gov/stopransomware/ransomware-guide" target="_blank" rel="noopener noreferrer">CISA — Stop Ransomware Guide</a></li>
+          </ul>
+          <div class="nms-check"><span>NMS перевіряє:</span> матриця портів, NAT, VPN-шлях замість прямого RDP.</div>
+        </div>
+        <div class="card case-card">
+          <div class="case-meta">Роутер MikroTik · 2018–2021</div>
+          <h3>Захоплення роутера → ботнет і підміна трафіку</h3>
+          <p>
+            Відкритий Winbox/API або застаріла версія RouterOS. Роутер залишається «робочим»,
+            але керується зловмисником.
+          </p>
+          <div class="case-chain">
+            <div><strong>1.</strong> Експлуатація вразливості або слабкого пароля admin</div>
+            <div><strong>2.</strong> Зміна DNS, firewall, VPN — непомітно для користувачів</div>
+            <div><strong>3.</strong> Роутер використовують для DDoS-атак або перехоплення трафіку</div>
+          </div>
+          <div class="case-outcome">
+            <strong>Наслідки:</strong> фішингові сайти замість банківських; участь у атаках;
+            повне перевстановлення без збереженого backup конфігурації.
+          </div>
+          <ul class="case-links">
+            <li><a href="https://mikrotik.com/supportsec/meris-botnet/" target="_blank" rel="noopener noreferrer">MikroTik — ботнет Mēris</a></li>
+          </ul>
+          <div class="nms-check"><span>NMS перевіряє:</span> сервіси з WAN, версія ROS, backup, admin-доступ.</div>
+        </div>
+        <div class="card case-card">
+          <div class="case-meta">Дім / SOHO · IoT</div>
+          <h3>Камера або NAS → міст у всю мережу</h3>
+          <p>
+            Камера, DVR або NAS у тій самій підмережі, що й робочі ПК; дефолтний пароль
+            або доступ з інтернету.
+          </p>
+          <div class="case-chain">
+            <div><strong>1.</strong> Злам IoT-пристрою (камера, розумна розетка, NAS)</div>
+            <div><strong>2.</strong> Рух lateral — до ПК, сховища файлів, облікових записів</div>
+            <div><strong>3.</strong> Шифрування особистих архівів або вимога викупу</div>
+          </div>
+          <div class="case-outcome">
+            <strong>Наслідки:</strong> витік відео з камер, втрата сімейних фото й документів;
+            пристрій може стати частиною ботнету (як у атаках Mirai).
+          </div>
+          <ul class="case-links">
+            <li><a href="https://krebsonsecurity.com/2016/10/source-code-for-iot-botnet-mirai-released/" target="_blank" rel="noopener noreferrer">Krebs — ботнет Mirai (камери, DVR)</a></li>
+          </ul>
+          <div class="nms-check"><span>NMS перевіряє:</span> сегментація guest/IoT, port forward, address-lists.</div>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Це типові сценарії з публічних розслідувань — ілюстрація ризиків, а не прогноз для вашої мережі.
+        NMS-аудит дає <strong>індивідуальну</strong> оцінку на основі фактичного стану обладнання.
+      </p>
     </div>
   </section>
 
