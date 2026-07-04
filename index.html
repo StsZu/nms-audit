@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="NMS-аудит мережі — оцінка зрілості, ризиків і плану дій для домашніх, SOHO та малих офісних мереж MikroTik.">
+  <meta name="theme-color" content="#ffffff">
+  <title>NMS — Network Maturity Score | Аудит мережі</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("nms-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-elevated: #f8f9fa;
+      --bg-card: #ffffff;
+      --border: #e8eaed;
+      --text: #202124;
+      --text-muted: #5f6368;
+      --accent: #1a73e8;
+      --accent-dim: #e8f0fe;
+      --accent-strong: #1557b0;
+      --success: #137333;
+      --warning: #b06000;
+      --danger: #c5221f;
+      --danger-soft: #fce8e6;
+      --danger-border: #f6aea9;
+      --success-soft: #e6f4ea;
+      --success-border: #ceead6;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(60, 64, 67, 0.08), 0 2px 6px rgba(60, 64, 67, 0.06);
+      --shadow-lg: 0 4px 16px rgba(60, 64, 67, 0.1);
+      --max: 1120px;
+      --font: "Roboto", system-ui, -apple-system, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, monospace;
+      --nav-bg: rgba(255, 255, 255, 0.92);
+      --hero-glow: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(26, 115, 232, 0.06), transparent);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --bg-elevated: #111a2e;
+      --bg-card: #151f35;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #e8edf7;
+      --text-muted: #94a3b8;
+      --accent: #8ab4f8;
+      --accent-dim: rgba(138, 180, 248, 0.12);
+      --accent-strong: #aecbfa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.08);
+      --danger-border: rgba(248, 113, 113, 0.2);
+      --success-soft: rgba(52, 211, 153, 0.06);
+      --success-border: rgba(52, 211, 153, 0.4);
+      --shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.35);
+      --nav-bg: rgba(11, 18, 32, 0.88);
+      --hero-glow: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(56, 189, 248, 0.15), transparent);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 0.9375rem;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s, color 0.2s;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--hero-glow);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-strong); }
+
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0.75rem 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    .nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-panel {
+      display: flex;
+      align-items: center;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .icon-sun { display: inline; }
+    [data-theme="dark"] .icon-moon { display: none; }
+    :root:not([data-theme="dark"]) .icon-sun { display: none; }
+    :root:not([data-theme="dark"]) .icon-moon { display: inline; }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--text);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .logo-long { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    h1 {
+      font-size: clamp(1.875rem, 4.5vw, 2.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 1rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 42rem;
+      margin: 0 0 2rem;
+    }
+
+    .hero-lead strong { color: var(--text); font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      font-family: var(--font);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+      color: var(--accent-strong);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat {
+      padding: 1.1rem 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 1.375rem;
+      font-weight: 500;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Sections */
+    section { padding: 3.5rem 0; }
+
+    .section-label {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 1.75rem);
+      letter-spacing: -0.01em;
+      margin: 0 0 0.75rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .section-intro {
+      color: var(--text-muted);
+      max-width: 38rem;
+      margin: 0 0 2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Highlight box */
+    .highlight {
+      background: var(--accent-dim);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .highlight p { margin: 0; color: var(--text-muted); }
+    .highlight strong { color: var(--text); }
+
+    /* Workflow */
+    .workflow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .workflow-step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 1.25rem;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workflow-step:last-child { border-bottom: none; }
+
+    .step-num {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--accent);
+      font-size: 0.875rem;
+    }
+
+    .workflow-step h3 { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 500; }
+    .workflow-step p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+    /* NMS Scale */
+    .nms-scale { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .nms-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .nms-row.target {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    .nms-level {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .nms-row.target .nms-level { color: var(--success); }
+
+    .nms-desc { font-size: 0.9rem; color: var(--text-muted); }
+    .nms-desc strong { color: var(--text); display: block; margin-bottom: 0.15rem; }
+
+    /* Tiers */
+    .tier-card { position: relative; overflow: hidden; }
+
+    .tier-card .tier-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+    }
+
+    .table-wrap table { min-width: 520px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.85rem 1.1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--text); font-weight: 500; }
+
+    /* Compare */
+    .compare-yes { color: var(--success); }
+    .compare-no { color: var(--danger); }
+
+    /* CTA */
+    .cta {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .cta h2 { margin-bottom: 0.75rem; }
+    .cta p { color: var(--text-muted); max-width: 32rem; margin: 0 auto 1.5rem; }
+
+    /* Footer */
+    footer {
+      padding: 2rem 0 calc(2.5rem + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .mono { font-family: var(--font-mono); font-size: 0.8125rem; }
+
+    .section-alt {
+      background: var(--bg-elevated);
+      border-block: 1px solid var(--border);
+    }
+
+    .text-success { color: var(--success); }
+
+    @media (max-width: 768px) {
+      .nav-toggle { display: inline-flex; }
+
+      .nav-panel {
+        display: none;
+        flex: 0 0 100%;
+        width: 100%;
+        order: 3;
+        padding: 0.25rem 0 0.5rem;
+        border-top: 1px solid var(--border);
+        margin-top: 0.25rem;
+      }
+
+      .nav-panel.open { display: block; }
+
+      body.nav-open { overflow: hidden; }
+
+      .nav-links {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+      }
+
+      .nav-links a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.25rem;
+        border-radius: 8px;
+      }
+
+      .hero {
+        padding: 2.5rem 0 2.5rem;
+      }
+
+      h1 { font-size: 1.75rem; }
+
+      section { padding: 2.5rem 0; }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .stat-value { font-size: 1.125rem; }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .workflow-step { grid-template-columns: 40px 1fr; gap: 0.85rem; }
+      .step-num { width: 40px; height: 40px; font-size: 0.8rem; }
+
+      th, td { padding: 0.65rem 0.75rem; font-size: 0.8125rem; }
+
+      .cta { padding: 1.75rem 1.25rem; }
+
+      .cta .btn-primary {
+        max-width: 100%;
+        word-break: break-word;
+        text-align: center;
+        line-height: 1.35;
+        white-space: normal;
+      }
+
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+
+      .logo-long { display: none; }
+    }
+
+    @media (min-width: 769px) {
+      .nav-panel { margin-left: auto; }
+      .nav-right { margin-left: 0; gap: 0.75rem; }
+    }
+
+    @media (max-width: 380px) {
+      .badge { font-size: 0.75rem; }
+      .stat-value { font-size: 0.95rem; }
+      .stat-label { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <div class="logo">
+        <div class="logo-mark">NMS</div>
+        <span class="logo-long">Network Maturity Score</span>
+      </div>
+      <div class="nav-right">
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-panel" aria-label="Відкрити меню">☰</button>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Перемкнути тему">
+          <span class="icon-sun" aria-hidden="true">☀</span>
+          <span class="icon-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+      <div class="nav-panel" id="nav-panel">
+        <div class="nav-links">
+          <a href="#value">Цінність</a>
+          <a href="#deliverables">Результати</a>
+          <a href="#process">Процес</a>
+          <a href="#scale">Шкала NMS</a>
+          <a href="#risks">Ризики</a>
+          <a href="#tiers">Пакети</a>
+          <a href="#contact">Контакт</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="badge"><span class="badge-dot"></span> MikroTik RouterOS · read-only аудит</div>
+      <h1>Аудит мережі, який показує ризики <em>до</em> аварії</h1>
+      <p class="hero-lead">
+        <strong>NMS (Network Maturity Score)</strong> — стандартизована перевірка зрілості мережі
+        для дому, SOHO та малого офісу. Read-only діагностика, зрозуміла оцінка 1–5
+        і план дій без технічного хаосу.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#contact">Замовити аудит</a>
+        <a class="btn btn-secondary" href="#process">Як це працює</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-value">1–5</div>
+          <div class="stat-label">Шкала зрілості NMS</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">Read-only</div>
+          <div class="stat-label">Без змін у мережі на старті</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">P1–P3</div>
+          <div class="stat-label">Пріоритети дій</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">30–60 хв</div>
+          <div class="stat-label">Базовий огляд</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="value">
+    <div class="wrap">
+      <div class="section-label">Чому це важливо</div>
+      <h2>Мережа — це не «кабель у шафі»</h2>
+      <p class="section-intro">
+        Поки інтернет і Wi-Fi працюють, ризики часто непомітні. NMS-аудит фіксує слабкі місця
+        до того, як вони стануть простоєм, витратами або втратою даних.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">🏢</div>
+          <h3>Малий офіс / SOHO</h3>
+          <p>CRM, бухгалтерія, каса, відеонагляд, віддалена робота — одна мережа на весь бізнес.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏠</div>
+          <h3>Дім / розумний дім</h3>
+          <p>NAS, камери, банкінг, резервний LTE — безпека і стабільність для родини.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🔀</div>
+          <h3>Кілька об'єктів</h3>
+          <p>Офіс, склад, філія — одна методика, окремий звіт на кожен MikroTik.</p>
+        </div>
+      </div>
+      <div class="highlight">
+        <p>
+          <strong>Аудит — це діагностика перед рішенням, а не автоматичний ремонт.</strong>
+          Спочатку фіксується стан і ризики. Зміни в конфігурації — лише за окремим погодженням,
+          з backup і планом відкату.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="deliverables" class="section-alt">
+    <div class="wrap">
+      <div class="section-label">Що ви отримуєте</div>
+      <h2>Зрозумілі документи, не «дамп конфігурації»</h2>
+      <p class="section-intro">Мінімум для власника — executive summary і паспорт зрілості. Технічні деталі — за потреби.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>📊 NMS Score (1–5)</h3>
+          <p>Оцінка зрілості мережі простою мовою. Не оцінка адміністратора — рівень готовності сьогодні.</p>
+        </div>
+        <div class="card">
+          <h3>📋 План P1 / P2 / P3</h3>
+          <p>Що критично зараз, що важливо запланувати, що можна відкласти без ілюзій «потім».</p>
+        </div>
+        <div class="card">
+          <h3>📄 Executive Summary</h3>
+          <p>Одна сторінка для директора: висновок, топ-ризики, топ-дії, наступні 90 днів.</p>
+        </div>
+        <div class="card">
+          <h3>📘 Паспорт зрілості</h3>
+          <p>Повний документ: домени оцінки, roadmap обслуговування Tier 0–4, рішення власника.</p>
+        </div>
+        <div class="card">
+          <h3>🔒 Матриця портів</h3>
+          <p>Що видно з інтернету: зайва експозиція RDP, SSH, камер, DNS.</p>
+        </div>
+        <div class="card">
+          <h3>💾 Backup / rollback</h3>
+          <p>Чи є точка відновлення перед будь-якими змінами — must-have для Tier 3.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="section-label">Процес</div>
+      <h2>Як проходить аудит</h2>
+      <p class="section-intro">Без зупинки роботи. Безпечний доступ через VPN. Evidence-based оцінка.</p>
+      <div class="workflow">
+        <div class="workflow-step">
+          <div class="step-num">01</div>
+          <div>
+            <h3>Узгодження scope</h3>
+            <p>Brief і Scope of Work: що входить, що ні, Tier, строки, межі відповідальності.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">02</div>
+          <div>
+            <h3>Безпечний доступ</h3>
+            <p>WireGuard VPN → SSH → read-only користувач. SSH/Winbox не відкриваються в інтернет.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">03</div>
+          <div>
+            <h3>Збір evidence (read-only)</h3>
+            <p>Стандартний набір команд RouterOS: firewall, сервіси, VPN, DHCP, backup-стан.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">04</div>
+          <div>
+            <h3>Оцінка та звіт</h3>
+            <p>Стандартизована оцінка NMS з урахуванням критичних ризиків.</p>
+          </div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">05</div>
+          <div>
+            <h3>Звіт і передача</h3>
+            <p>Executive summary + паспорт клієнту. Change session (Tier 3) — лише за окремим рішенням.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scale" class="section-alt">
+    <div class="wrap">
+      <div class="section-label">Шкала</div>
+      <h2>NMS 1–5 простими словами</h2>
+      <p class="section-intro">Ціль для більшості домашніх і малих офісів — <strong class="text-success">NMS 3</strong>: керована мережа з зрозумілими ризиками.</p>
+      <div class="nms-scale">
+        <div class="nms-row">
+          <div class="nms-level">1</div>
+          <div class="nms-desc"><strong>Аварійний</strong> Працює випадково; backup і безпека під питанням.</div>
+        </div>
+        <div class="nms-row">
+          <div class="nms-level">2</div>
+          <div class="nms-desc"><strong>Базовий</strong> Типовий стан без регулярного ТО; ризики накопичуються непомітно.</div>
+        </div>
+        <div class="nms-row target">
+          <div class="nms-level">3</div>
+          <div class="nms-desc"><strong>Керований ← ціль</strong> Ризики зрозумілі, є план дій і базова дисципліна.</div>
+        </div>
+        <div class="nms-row">
+          <div class="nms-level">4</div>
+          <div class="nms-desc"><strong>Стійкий</strong> Failover, моніторинг, сегментація — готовність до збоїв.</div>
+        </div>
+        <div class="nms-row">
+          <div class="nms-level">5</div>
+          <div class="nms-desc"><strong>Оптимізований</strong> Зріла операційна модель; рідко потрібен для SOHO.</div>
+        </div>
+      </div>
+      <div class="highlight" style="margin-top: 1.5rem;">
+        <p><strong>Важливо:</strong> відкритий admin з інтернету або відсутній backup знижують оцінку NMS незалежно від інших показників.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="risks">
+    <div class="wrap">
+      <div class="section-label">Типові знахідки</div>
+      <h2>Що часто лишається непомітним</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ризик</th>
+              <th>Звична відмовка</th>
+              <th>Наслідок</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>RDP / SSH відкриті в інтернет</td>
+              <td>«Зручно підключатись»</td>
+              <td>Компрометація, простій, витік даних</td>
+            </tr>
+            <tr>
+              <td>Немає backup конфігурації</td>
+              <td>«Хіба хтось змінить»</td>
+              <td>Години–дні без мережі після однієї помилки</td>
+            </tr>
+            <tr>
+              <td>IoT / камери в одній мережі з серверами</td>
+              <td>«Простіше в одному Wi-Fi»</td>
+              <td>Доступ з пристрою до NAS і облікових систем</td>
+            </tr>
+            <tr>
+              <td>LTE backup не тестувався</td>
+              <td>«Налаштоване ж»</td>
+              <td>Резерв не спрацьовує в момент outage</td>
+            </tr>
+            <tr>
+              <td>Гостьовий Wi-Fi = офісна підмережа</td>
+              <td>«Пароль на ресепшені»</td>
+              <td>Доступ гостя до принтерів і файлів</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tiers">
+    <div class="wrap">
+      <div class="section-label">Пакети</div>
+      <h2>Tier 0–4 — що обрати</h2>
+      <div class="grid-2">
+        <div class="card tier-card">
+          <div class="tier-num">TIER 1</div>
+          <h3>Healthcheck</h3>
+          <p>Коротка перевірка стану без глибокого аудиту. Регулярно — раз на 1–2 тижні.</p>
+        </div>
+        <div class="card tier-card">
+          <div class="tier-num">TIER 2 · старт</div>
+          <h3>Security &amp; perimeter audit</h3>
+          <p>Повний read-only NMS-аудит: evidence, scorecard, план P1/P2/P3. Рекомендований перший крок.</p>
+        </div>
+        <div class="card tier-card">
+          <div class="tier-num">TIER 3</div>
+          <h3>Change session</h3>
+          <p>Погоджені зміни на MikroTik: backup, Safe Mode, rollback, журнал змін.</p>
+        </div>
+        <div class="card tier-card">
+          <div class="tier-num">TIER 4</div>
+          <h3>Incident response</h3>
+          <p>Реагування на аварію або інцидент безпеки. Окремий scope.</p>
+        </div>
+      </div>
+      <div class="table-wrap" style="margin-top: 1.5rem;">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Без аудиту</th>
+              <th>З NMS-аудитом</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Виявлення проблеми</td>
+              <td class="compare-no">Після аварії</td>
+              <td class="compare-yes">До аварії</td>
+            </tr>
+            <tr>
+              <td>Розуміння стану</td>
+              <td class="compare-no">«Наче норм»</td>
+              <td class="compare-yes">NMS 1–5 + план</td>
+            </tr>
+            <tr>
+              <td>Вартість відновлення</td>
+              <td class="compare-no">Аварійний виїзд</td>
+              <td class="compare-yes">Планове ТО</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="cta">
+        <div class="section-label">Наступний крок</div>
+        <h2>Замовити NMS-аудит</h2>
+        <p>
+          Перший крок — Tier 2 read-only аудит: NMS Score, executive summary і паспорт зрілості
+          без змін у вашій мережі. Зміни — лише після узгодження та backup.
+        </p>
+        <a class="btn btn-primary" href="mailto:sts.zubar@gmail.com?subject=NMS-аудит%20мережі">sts.zubar@gmail.com</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <strong>NMS — Network Maturity Score</strong><br>
+        Аудит зрілості мереж MikroTik
+      </div>
+      <div class="mono">
+        Evidence-based · Read-only baseline · MikroTik RouterOS
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var KEY = "nms-theme";
+      var root = document.documentElement;
+      var btn = document.getElementById("theme-toggle");
+      var meta = document.querySelector('meta[name="theme-color"]');
+
+      function applyMeta() {
+        if (meta) {
+          meta.content = root.getAttribute("data-theme") === "dark" ? "#0b1220" : "#ffffff";
+        }
+      }
+
+      btn.addEventListener("click", function () {
+        var dark = root.getAttribute("data-theme") === "dark";
+        if (dark) {
+          root.removeAttribute("data-theme");
+          localStorage.setItem(KEY, "light");
+        } else {
+          root.setAttribute("data-theme", "dark");
+          localStorage.setItem(KEY, "dark");
+        }
+        applyMeta();
+      });
+
+      applyMeta();
+    })();
+
+    (function () {
+      var toggle = document.getElementById("nav-toggle");
+      var panel = document.getElementById("nav-panel");
+      if (!toggle || !panel) return;
+
+      function setOpen(open) {
+        panel.classList.toggle("open", open);
+        document.body.classList.toggle("nav-open", open);
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.setAttribute("aria-label", open ? "Закрити меню" : "Відкрити меню");
+        toggle.textContent = open ? "✕" : "☰";
+      }
+
+      toggle.addEventListener("click", function () {
+        setOpen(!panel.classList.contains("open"));
+      });
+
+      panel.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () { setOpen(false); });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setOpen(false);
+      });
+
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 768) setOpen(false);
+      });
+    })();
+  </script>
+</body>
+</html>
